@@ -1,0 +1,16 @@
+{
+  "name": "single shot",
+  "dt": 0.01,
+  "max_time": 200,
+  "seed": 12345,
+  "threats": [
+    {
+      "id": 1,
+      "launch": [0, 0, 0],
+      "target": [30000, 0, 0],
+      "speed_mach": 2.0,
+      "angle_deg": 20,
+      "drag_k": 0.0
+    }
+  ]
+}

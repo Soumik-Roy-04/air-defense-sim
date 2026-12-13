@@ -12,9 +12,19 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+# nlohmann/json ships an old CMake file. CMake 4 refuses very old minimum versions
+# unless we allow them, so this line lets it configure.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+FetchContent_Declare(
+  json
+  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+)
+FetchContent_MakeAvailable(json)
+
 # Simulation core: compiled code with no graphics
 add_library(sim_core src/Threat.cpp)
 target_include_directories(sim_core PUBLIC include)
+target_link_libraries(sim_core PUBLIC nlohmann_json::nlohmann_json)
 
 # The program
 add_executable(sim src/main.cpp)
@@ -26,7 +36,7 @@ target_link_libraries(accuracy_study PRIVATE sim_core)
 
 # Tests
 enable_testing()
-add_executable(unit_tests tests/test_vec3.cpp tests/test_threat.cpp)
+add_executable(unit_tests tests/test_vec3.cpp tests/test_threat.cpp tests/test_config.cpp)
 target_link_libraries(unit_tests PRIVATE sim_core GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(unit_tests)

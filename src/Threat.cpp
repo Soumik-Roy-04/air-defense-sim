@@ -35,7 +35,9 @@ void Threat::update(double dt) {
     if (status_ != Status::InFlight) {
         return;                                         // a landed threat no longer moves
     }
-    pos_ += vel_ * dt;                                  // straight line for now
+    const Vec3 accel{0.0, 0.0, -constants::kGravity};   // gravity pulls toward -z (Down)
+    vel_ += accel * dt;                                 // velocity first ...
+    pos_ += vel_ * dt;                                  // ... then position (semi-implicit Euler)
     ++steps_;
-    flightTime_ = steps_ * dt;                          // computed, not accumulated (same rule as the main loop)
+    flightTime_ = steps_ * dt;                          // computed, not accumulated
 }

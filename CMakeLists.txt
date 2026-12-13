@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(AirDefenseSim LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON) 
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(FetchContent)
@@ -19,6 +19,10 @@ target_include_directories(sim_core PUBLIC include)
 # The program
 add_executable(sim src/main.cpp)
 target_link_libraries(sim PRIVATE sim_core)
+
+# Accuracy study: flies the same shot at several dt and prints a table
+add_executable(accuracy_study tools/accuracy_study.cpp)
+target_link_libraries(accuracy_study PRIVATE sim_core)
 
 # Tests
 enable_testing()

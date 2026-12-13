@@ -100,3 +100,71 @@ TEST(ThreatGravity, CopyIsIndependent) {
     expectVecNear(a.position(), {0, 0, 1000});
     EXPECT_NEAR(b.position().x, 1.0, 1e-9);
 }
+
+// impact
+
+// Flies one threat to the ground at a fixed dt and returns the landing x (East).
+static double simulatedRange(double dt) {
+    Threat th = Threat::launch(1, {0, 0, 0}, 300.0, 45.0, 90.0);
+    long guard = 0;
+    while (th.active() && guard++ < 100000000) {      // the limit protects against an endless loop
+        th.update(dt);
+    }
+    return th.impactPoint().x;
+}
+
+TEST(ThreatImpact, LandsOnTheGround) {
+    Threat th = Threat::launch(1, {0, 0, 0}, 300.0, 45.0, 90.0);
+    long guard = 0;
+    while (th.active() && guard++ < 1000000) {
+        th.update(0.01);
+    }
+    EXPECT_FALSE(th.active());
+    EXPECT_EQ(th.status(), Threat::Status::Impacted);
+    EXPECT_DOUBLE_EQ(th.impactPoint().z, 0.0);
+    expectVecNear(th.position(), th.impactPoint());
+}
+
+TEST(ThreatImpact, RangeAndTimeAreCloseToFormula) {
+    Threat th = Threat::launch(1, {0, 0, 0}, 300.0, 45.0, 90.0);
+    long guard = 0;
+    while (th.active() && guard++ < 1000000) {
+        th.update(0.01);
+    }
+    EXPECT_NEAR(th.impactPoint().x, analytic::range(300.0, 45.0), 5.0);        // predicted error about 2.1 m
+    EXPECT_NEAR(th.flightTime(), analytic::flightTime(300.0, 45.0), 0.05);     // predicted error about 0.01 s
+}
+
+TEST(ThreatImpact, FreeFallTimeMatchesFormula) {
+    Threat th(1, {0, 0, 10}, {0, 0, 0});                                       // dropped from 10 m
+    long guard = 0;
+    while (th.active() && guard++ < 1000000) {
+        th.update(0.001);
+    }
+    EXPECT_NEAR(th.flightTime(), std::sqrt(2.0 * 10.0 / constants::kGravity), 0.005);
+}
+
+TEST(ThreatImpact, StopsMovingAfterImpact) {
+    Threat th(1, {0, 0, 1}, {0, 0, 0});
+    long guard = 0;
+    while (th.active() && guard++ < 1000000) {
+        th.update(0.01);
+    }
+    const Vec3 landed = th.position();
+    const double time = th.flightTime();
+    for (int i = 0; i < 10; ++i) {
+        th.update(0.01);
+    }
+    expectVecNear(th.position(), landed);
+    EXPECT_DOUBLE_EQ(th.flightTime(), time);
+}
+
+// First-order method: dividing dt by 10 should divide the error by about 10.
+TEST(ThreatImpact, ErrorShrinksLinearlyWithDt) {
+    const double exact = analytic::range(300.0, 45.0);
+    const double e1 = std::abs(simulatedRange(0.1) - exact);
+    const double e2 = std::abs(simulatedRange(0.01) - exact);
+    const double e3 = std::abs(simulatedRange(0.001) - exact);
+    EXPECT_NEAR(e1 / e2, 10.0, 2.0);
+    EXPECT_NEAR(e2 / e3, 10.0, 2.0);
+}    

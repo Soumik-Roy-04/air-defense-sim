@@ -33,11 +33,25 @@ Threat Threat::launch(int id, const Vec3& origin, double speedMs,
 
 void Threat::update(double dt) {
     if (status_ != Status::InFlight) {
-        return;                                         // a landed threat no longer moves
+        return;
     }
-    const Vec3 accel{0.0, 0.0, -constants::kGravity};   // gravity pulls toward -z (Down)
-    vel_ += accel * dt;                                 // velocity first ...
-    pos_ += vel_ * dt;                                  // ... then position (semi-implicit Euler)
+
+    const Vec3 prev = pos_;
+    const Vec3 accel{0.0, 0.0, -constants::kGravity};
+    vel_ += accel * dt;
+    pos_ += vel_ * dt;
     ++steps_;
-    flightTime_ = steps_ * dt;                          // computed, not accumulated
+    flightTime_ = steps_ * dt;
+
+    if (pos_.z <= 0.0) {
+        // The ground was crossed somewhere inside this step. Interpolating between the
+        // last position above ground and the first below it finds where.
+        const double drop = prev.z - pos_.z;
+        const double frac = drop > 1e-12 ? prev.z / drop : 0.0;   // how far into the step the ground was reached
+        impact_ = prev + (pos_ - prev) * frac;
+        impact_.z = 0.0;
+        pos_ = impact_;
+        flightTime_ = (steps_ - 1) * dt + frac * dt;
+        status_ = Status::Impacted;
+    }
 }

@@ -1,23 +1,20 @@
 #include <iomanip>
 #include <iostream>
 
+#include "Threat.h"
+
 int main() {
-    const double dt = 0.01;        // seconds per step
-    const double maxTime = 10.0;   // simulated seconds
-    const long steps = static_cast<long>(maxTime / dt);
+    const double dt = 0.01;
+
+    // Starts 100 m up and flies level, due East (azimuth 90), at 100 m/s.
+    Threat th = Threat::launch(1, {0, 0, 100}, 100.0, 0.0, 90.0);
 
     std::cout << std::fixed << std::setprecision(2);
-    for (long step = 0; step <= steps; ++step) {
-        double t = step * dt;      // computed, not accumulated
-        if (step % 100 == 0) {     // once per simulated second
-            std::cout << "t = " << t << " s" << std::endl;
+    for (long step = 1; step <= 500; ++step) {
+        th.update(dt);
+        if (step % 100 == 0) {
+            std::cout << "t = " << step * dt << " s  pos = " << th.position() << std::endl;
         }
-        // later: update threats, radar, tracker, interceptors here
     }
-        double added = 0.0;
-    for (long i = 0; i < 1000; ++i) added += dt;
-    std::cout << std::setprecision(17);
-    std::cout << "added    = " << added << std::endl;
-    std::cout << "computed = " << 1000 * dt << std::endl;
     return 0;
 }

@@ -1,13 +1,9 @@
-
 cmake_minimum_required(VERSION 3.20)
 project(AirDefenseSim LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
-add_executable(sim src/main.cpp)
-target_include_directories(sim PRIVATE include)
 
 include(FetchContent)
 FetchContent_Declare(
@@ -16,9 +12,17 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(googletest)
 
+# Simulation core: compiled code with no graphics
+add_library(sim_core src/Threat.cpp)
+target_include_directories(sim_core PUBLIC include)
+
+# The program
+add_executable(sim src/main.cpp)
+target_link_libraries(sim PRIVATE sim_core)
+
+# Tests
 enable_testing()
-add_executable(unit_tests tests/test_vec3.cpp)
-target_include_directories(unit_tests PRIVATE include)
-target_link_libraries(unit_tests PRIVATE GTest::gtest_main)
+add_executable(unit_tests tests/test_vec3.cpp tests/test_threat.cpp)
+target_link_libraries(unit_tests PRIVATE sim_core GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(unit_tests)

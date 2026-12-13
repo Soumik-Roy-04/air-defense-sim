@@ -12,7 +12,7 @@ TEST(Vec3, Addition)            { expectVecNear(Vec3{1, 2, 3} + Vec3{4, 5, 6}, {
 TEST(Vec3, Subtraction)         { expectVecNear(Vec3{4, 5, 6} - Vec3{1, 2, 3}, {3, 3, 3}); }
 TEST(Vec3, ScalarBothOrders)    { expectVecNear(2.0 * Vec3{1, 2, 3}, Vec3{1, 2, 3} * 2.0); }
 TEST(Vec3, DotPerpendicular)    { EXPECT_DOUBLE_EQ(Vec3(1, 0, 0).dot({0, 1, 0}), 0.0); }
-TEST(Vec3, DotValue)            { EXPECT_DOUBLE_EQ(Vec3(1, 2, 3).dot({4, 5, 6}), 33.0); }
+TEST(Vec3, DotValue)            { EXPECT_DOUBLE_EQ(Vec3(1, 2, 3).dot({4, 5, 6}), 32.0); }
 TEST(Vec3, CrossXY_isZ)         { expectVecNear(Vec3(1, 0, 0).cross({0, 1, 0}), {0, 0, 1}); }
 TEST(Vec3, CrossAntiCommutes)   {
     Vec3 a{1, 2, 3}, b{4, 5, 6};
